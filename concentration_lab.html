@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>割合からわかる！水溶液の濃度ラボ</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", sans-serif;
+      background: #f4f7fb;
+      color: #1e293b;
+      line-height: 1.6;
+    }
+    header {
+      background: linear-gradient(135deg, #1d4ed8, #0284c7);
+      color: #fff;
+      padding: 18px 16px;
+      text-align: center;
+    }
+    header h1 { margin: 0; font-size: 1.45rem; }
+    header p { margin: 6px 0 0; font-size: 0.9rem; opacity: 0.92; }
+
+    .container { max-width: 960px; margin: 0 auto; padding: 16px 14px 48px; }
+
+    .nav-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+      background: #e2e8f0;
+      padding: 6px;
+      border-radius: 12px;
+    }
+    .tab-btn {
+      flex: 1;
+      min-width: 140px;
+      border: none;
+      background: transparent;
+      color: #334155;
+      font-weight: 700;
+      font-size: 0.95rem;
+      padding: 10px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: #fff;
+      color: #2563eb;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    }
+
+    .section { display: none; }
+    .section.active { display: block; }
+
+    .card {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+    }
+    .card h2 { margin: 0 0 10px; font-size: 1.18rem; color: #0f172a; }
+    .card h3 { margin: 0 0 8px; font-size: 1.02rem; color: #1e293b; }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: #dbeafe;
+      color: #1d4ed8;
+    }
+    .badge.green { background: #dcfce7; color: #16a34a; }
+    .badge.orange { background: #fef3c7; color: #d97706; }
+    .badge.red { background: #fee2e2; color: #dc2626; }
+
+    .btn {
+      display: inline-block;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 18px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-primary { background: #2563eb; color: #fff; }
+    .btn-secondary { background: #e2e8f0; color: #1e293b; }
+    .btn-success { background: #16a34a; color: #fff; }
+
+    .choice-group { margin: 10px 0; }
+    .choice-label { font-weight: 700; font-size: 0.9rem; margin-bottom: 6px; color: #334155; }
+    .choices {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 8px;
+    }
+    .choice-btn {
+      border: 2px solid #e2e8f0;
+      background: #f8fafc;
+      color: #1e293b;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+    }
+    .choice-btn.selected {
+      border-color: #2563eb;
+      background: #dbeafe;
+      color: #1d4ed8;
+    }
+
+    .feedback {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      display: none;
+    }
+    .feedback.show { display: block; }
+    .feedback.ok { background: #dcfce7; border-left: 5px solid #16a34a; color: #14532d; }
+    .feedback.ng { background: #fee2e2; border-left: 5px solid #dc2626; color: #7f1d1d; }
+    .feedback.warn { background: #fef3c7; border-left: 5px solid #d97706; color: #78350f; }
+
+    .diagram-box {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 12px;
+      margin: 10px 0 12px;
+      text-align: center;
+      overflow-x: auto;
+    }
+
+    .sim-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 16px; align-items: start; }
+    @media (max-width: 720px) { .sim-grid { grid-template-columns: 1fr; } }
+
+    .slider-row { margin-bottom: 12px; }
+    .slider-row label { display: flex; justify-content: space-between; font-weight: 700; font-size: 0.92rem; margin-bottom: 4px; }
+    input[type="range"] { width: 100%; cursor: pointer; }
+
+    .guide-grid { display: grid; grid-template-columns: repeat(11, 1fr); gap: 4px; margin: 10px 0 6px; }
+    @media (max-width: 600px) { .guide-grid { grid-template-columns: repeat(6, 1fr); } }
+    .guide-cell {
+      background: #f1f5f9;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 5px 2px;
+      text-align: center;
+      font-size: 0.72rem;
+    }
+    .guide-cell strong { display: block; font-size: 0.85rem; }
+    .guide-cell.active { background: #2563eb; color: #fff; border-color: #1d4ed8; }
+
+    .tape-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px; margin: 12px 0; }
+    .tape-row { margin-bottom: 10px; }
+    .tape-label { display: flex; justify-content: space-between; font-size: 0.82rem; font-weight: 700; margin-bottom: 4px; }
+    .tape-track { height: 26px; background: #e2e8f0; border-radius: 8px; overflow: hidden; }
+    .tape-fill-base { height: 100%; width: 100%; background: #60a5fa; display: flex; align-items: center; justify-content: center; font-size: 0.8rem; font-weight: 700; }
+    .tape-fill-part { height: 100%; background: #fbbf24; display: flex; align-items: center; justify-content: center; color: #451a03; font-size: 0.8rem; font-weight: 700; white-space: nowrap; overflow: hidden; }
+    .tape-ticks { display: flex; justify-content: space-between; font-size: 0.72rem; color: #64748b; margin-top: 2px; }
+
+    .formula-box { background: #eff6ff; border: 2px solid #bfdbfe; border-radius: 12px; padding: 10px 12px; text-align: center; font-size: 1rem; font-weight: 700; color: #1e3a8a; }
+    .beaker-panel { display: flex; flex-direction: column; align-items: center; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px; }
+
+    .q-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+    .q-nav { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+    .q-nav-btn {
+      border: 2px solid #e2e8f0;
+      background: #f8fafc;
+      color: #334155;
+      font-weight: 700;
+      font-size: 0.85rem;
+      padding: 6px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .q-nav-btn.current { border-color: #2563eb; background: #2563eb; color: #fff; }
+    .q-nav-btn.done { border-color: #16a34a; background: #dcfce7; color: #14532d; }
+
+    .course-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 12px; }
+    @media (max-width: 640px) { .course-cards { grid-template-columns: 1fr; } }
+    .course-card { border: 2px solid #e2e8f0; border-radius: 14px; padding: 16px; background: #fff; }
+    .course-card.recommend { border-color: #2563eb; background: #eff6ff; }
+
+    .glossary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 10px; }
+    @media (max-width: 600px) { .glossary { grid-template-columns: 1fr; } }
+    .glossary-item { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px; font-size: 0.85rem; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>🧪 割合からわかる！水溶液の濃度ラボ</h1>
+  <p>小学校の「割合」と中学校理科の「質量パーセント濃度」をつなげてマスターしよう！</p>
+</header>
+
+<div class="container">
+  <div class="nav-tabs">
+    <button type="button" class="tab-btn active" id="tab-start" onclick="switchTab('start')">🏠 スタート・診断</button>
+    <button type="button" class="tab-btn" id="tab-step1" onclick="switchTab('step1')">📘 ステップ1：割合マスター</button>
+    <button type="button" class="tab-btn" id="tab-step2" onclick="switchTab('step2')">⚗️ ステップ2：濃度チャレンジ</button>
+  </div>
+
+  <!-- スタート・診断 -->
+  <section id="start" class="section active">
+    <div class="card">
+      <h2>かんたん診断クイズ（全2問）</h2>
+      <p style="margin-top:0; color:#64748b;">
+        図を見ながら、「答え」だけでなく<strong>「計算の式」も3択から選んで</strong>判定してね。
+      </p>
+
+      <!-- 診断 第1問 -->
+      <div class="card" style="background:#f8fafc;">
+        <div class="q-header">
+          <h3>第1問：50は200の何％ですか？</h3>
+          <span class="badge">割合を求める</span>
+        </div>
+        <div class="diagram-box" id="diag1-svg"></div>
+        <div class="choice-group">
+          <div class="choice-label">① 正しい式を選ぼう</div>
+          <div class="choices" id="group-d1f">
+            <button type="button" class="choice-btn" onclick="selectDiag('d1f', 'a', this)">200 ÷ 50 × 100</button>
+            <button type="button" class="choice-btn" onclick="selectDiag('d1f', 'b', this)">50 ÷ 200 × 100</button>
+            <button type="button" class="choice-btn" onclick="selectDiag('d1f', 'c', this)">200 × 50 ÷ 100</button>
+          </div>
+        </div>
+        <div class="choice-group">
+          <div class="choice-label">② 答えを選ぼう</div>
+          <div class="choices" id="group-d1a">
+            <button type="button" class="choice-btn" onclick="selectDiag('d1a', 'a', this)">25％</button>
+            <button type="button" class="choice-btn" onclick="selectDiag('d1a', 'b', this)">40％</button>
+            <button type="button" class="choice-btn" onclick="selectDiag('d1a', 'c', this)">4％</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 診断 第2問 -->
+      <div class="card" style="background:#f8fafc;">
+        <div class="q-header">
+          <h3>第2問：200の30％はいくつですか？</h3>
+          <span class="badge">くらべる量を求める</span>
+        </div>
+        <div class="diagram-box" id="diag2-svg"></div>
+        <div class="choice-group">
+          <div class="choice-label">① 正しい式を選ぼう</div>
+          <div class="choices" id="group-d2f">
+            <button type="button" class="choice-btn" onclick="selectDiag('d2f', 'a', this)">200 ÷ 0.3</button>
+            <button type="button" class="choice-btn" onclick="selectDiag('d2f', 'b', this)">200 × 30</button>
+            <button type="button" class="choice-btn" onclick="selectDiag('d2f', 'c', this)">200 × 0.3</button>
+          </div>
+        </div>
+        <div class="choice-group">
+          <div class="choice-label">② 答えを選ぼう</div>
+          <div class="choices" id="group-d2a">
+            <button type="button" class="choice-btn" onclick="selectDiag('d2a', 'a', this)">60</button>
+            <button type="button" class="choice-btn" onclick="selectDiag('d2a', 'b', this)">6</button>
+            <button type="button" class="choice-btn" onclick="selectDiag('d2a', 'c', this)">600</button>
+          </div>
+        </div>
+      </div>
+
+      <button type="button" class="btn btn-primary" onclick="checkDiagnostic()">診断を判定する</button>
+      <div id="diagFeedback" class="feedback"></div>
+    </div>
+
+    <div class="course-cards">
+      <div class="course-card" id="recStep1">
+        <span class="badge">割合が不安な人向け</span>
+        <h3 style="margin-top:8px;">📘 ステップ1：割合マスター</h3>
+        <p style="font-size:0.9rem; color:#64748b;">スライダーで「図」と「式」を確認し、図つきの練習問題5問で式を立てられるようにします。</p>
+        <button type="button" class="btn btn-primary" onclick="switchTab('step1')">ステップ1へ進む →</button>
+      </div>
+      <div class="course-card" id="recStep2">
+        <span class="badge green">割合がわかった人向け</span>
+        <h3 style="margin-top:8px;">⚗️ ステップ2：濃度チャレンジ</h3>
+        <p style="font-size:0.9rem; color:#64748b;">ビーカーの図で溶液（全体）・溶媒（水）・溶質（物質）を整理して全6問に挑戦します。</p>
+        <button type="button" class="btn btn-success" onclick="switchTab('step2')">ステップ2へ進む →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ステップ1：割合マスター -->
+  <section id="step1" class="section">
+    <div class="card">
+      <h2>📘 割合シミュレーター</h2>
+      <div class="sim-grid">
+        <div>
+          <div class="slider-row">
+            <label><span>もとにする量（全体・100％）</span><span id="simBaseVal">200</span></label>
+            <input type="range" id="simBase" min="50" max="400" step="50" value="200" oninput="updateSim()">
+          </div>
+          <div class="slider-row">
+            <label><span>割合（％と小数）</span><span id="simPctVal">30％（0.3）</span></label>
+            <input type="range" id="simPct" min="0" max="100" step="10" value="30" oninput="updateSim()">
+          </div>
+          <div style="font-size:0.82rem; font-weight:700;">小数と％の早見ガイド（1＝100% 〜 0＝0%）</div>
+          <div class="guide-grid" id="decimalGuide"></div>
+
+          <div class="tape-box">
+            <div class="tape-row">
+              <div class="tape-label"><span>もとにする量（全体）</span><span id="tapeBaseLabel">200（100％）</span></div>
+              <div class="tape-track"><div class="tape-fill-base">1 ＝ 100％</div></div>
+            </div>
+            <div class="tape-row">
+              <div class="tape-label"><span>くらべる量（部分）</span><span id="tapePartLabel">60（30％）</span></div>
+              <div class="tape-track"><div class="tape-fill-part" id="tapePartFill" style="width:30%;">60</div></div>
+              <div class="tape-ticks"><span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span></div>
+            </div>
+          </div>
+          <div class="formula-box" id="simFormula">200 × 0.3 ＝ 60 （または 60 ÷ 200 × 100 ＝ 30％）</div>
+        </div>
+        <div class="beaker-panel">
+          <div style="font-weight:700; font-size:0.9rem; margin-bottom:6px;">イメージ</div>
+          <svg width="150" height="155" viewBox="0 0 160 170">
+            <rect x="30" y="70" width="100" height="75" rx="6" fill="#38bdf8" fill-opacity="0.45"></rect>
+            <path d="M25 25 L25 145 Q25 152 32 152 L128 152 Q135 152 135 145 L135 25" fill="none" stroke="#334155" stroke-width="4" stroke-linecap="round"></path>
+            <text id="simSvgLabel" x="80" y="120" text-anchor="middle" font-size="14" font-weight="bold" fill="#0f172a">30%</text>
+          </svg>
+          <div style="font-size:0.82rem; color:#64748b; text-align:center;">
+            全体 <strong id="simSideBase">200</strong> の <strong id="simSidePct">30％</strong> は <strong id="simSidePart">60</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="q-header">
+        <h2>✏️ 割合マスター 練習問題（全5問）</h2>
+        <span class="badge" id="s1ScoreBadge">正解：0 / 5</span>
+      </div>
+      <div class="q-nav" id="s1Nav"></div>
+      <div id="s1QuestionArea"></div>
+    </div>
+  </section>
+
+  <!-- ステップ2：濃度チャレンジ -->
+  <section id="step2" class="section">
+    <div class="card">
+      <h2>⚗️ 質量パーセント濃度のきほん</h2>
+      <div class="formula-box" style="font-size:0.96rem;">
+        質量パーセント濃度（％） ＝ 溶質（とけている物質）の質量 ÷ 溶液（全体）の質量 × 100
+      </div>
+      <div class="glossary">
+        <div class="glossary-item"><strong style="color:#1d4ed8;">溶質（とけている物質）</strong><br>食塩や砂糖など、水にとけている物質。</div>
+        <div class="glossary-item"><strong style="color:#1d4ed8;">溶媒（水など）</strong><br>物質をとかしている液体。理科では主に水。</div>
+        <div class="glossary-item"><strong style="color:#1d4ed8;">溶液（全体）</strong><br>溶質＋溶媒の合計。<br>食塩水 ＝ 食塩 ＋ 水</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="q-header">
+        <h2>🏆 濃度チャレンジ（全6問）</h2>
+        <span class="badge green" id="s2ScoreBadge">正解：0 / 6</span>
+      </div>
+      <div class="q-nav" id="s2Nav"></div>
+      <div id="s2QuestionArea"></div>
+    </div>
+  </section>
+</div>
+
+<script>
+  // --- SVG 図解ジェネレーター ---
+  function makeTapeSvg(baseLabel, partLabel, partPct, pctText) {
+    var totalW = 320;
+    var partW = Math.max(24, Math.round((partPct / 100) * totalW));
+    return '<svg width="380" height="106" viewBox="0 0 380 106" style="max-width:100%; height:auto;">' +
+      // 全体バー
+      '<text x="30" y="18" font-size="11" font-weight="bold" fill="#334155">もとにする量（全体）：' + baseLabel + '</text>' +
+      '<rect x="30" y="24" width="' + totalW + '" height="22" rx="6" fill="#60a5fa"/>' +
+      '<text x="' + (30 + totalW / 2) + '" y="39" text-anchor="middle" font-size="11" font-weight="bold" fill="#0f172a">100%（全体）</text>' +
+      // 部分バー
+      '<text x="30" y="64" font-size="11" font-weight="bold" fill="#334155">くらべる量（部分）：' + partLabel + ' ［割合：' + pctText + '］</text>' +
+      '<rect x="30" y="70" width="' + totalW + '" height="22" rx="6" fill="#e2e8f0"/>' +
+      '<rect x="30" y="70" width="' + partW + '" height="22" rx="6" fill="#fbbf24"/>' +
+      '<text x="' + (30 + Math.max(partW / 2, 22)) + '" y="85" text-anchor="middle" font-size="11" font-weight="bold" fill="#451a03">' + partLabel + '</text>' +
+      // 目盛り
+      '<text x="30" y="104" font-size="10" fill="#64748b">0%</text>' +
+      '<text x="' + (30 + totalW * 0.5) + '" y="104" text-anchor="middle" font-size="10" fill="#64748b">50%</text>' +
+      '<text x="' + (30 + totalW) + '" y="104" text-anchor="end" font-size="10" fill="#64748b">100%</text>' +
+      '</svg>';
+  }
+
+  function makeBeakerSvg(soluteText, solventText, totalText, pctText) {
+    return '<svg width="320" height="128" viewBox="0 0 320 128" style="max-width:100%; height:auto;">' +
+      // ビーカー液体
+      '<rect x="40" y="42" width="100" height="68" rx="6" fill="#38bdf8" fill-opacity="0.45"/>' +
+      '<rect x="40" y="88" width="100" height="22" rx="4" fill="#f59e0b" fill-opacity="0.55"/>' +
+      // ビーカー枠
+      '<path d="M35 18 L35 108 Q35 114 41 114 L139 114 Q145 114 145 108 L145 18" fill="none" stroke="#334155" stroke-width="3.5" stroke-linecap="round"/>' +
+      '<text x="90" y="70" text-anchor="middle" font-size="11" font-weight="bold" fill="#0f172a">' + solventText + '</text>' +
+      '<text x="90" y="103" text-anchor="middle" font-size="11" font-weight="bold" fill="#451a03">' + soluteText + '</text>' +
+      // 右側のまとめラベル
+      '<rect x="165" y="20" width="145" height="90" rx="8" fill="#ffffff" stroke="#cbd5e1"/>' +
+      '<text x="176" y="42" font-size="11" font-weight="bold" fill="#b45309">● 溶質：' + soluteText + '</text>' +
+      '<text x="176" y="64" font-size="11" font-weight="bold" fill="#0284c7">● 溶媒：' + solventText + '</text>' +
+      '<line x1="175" y1="74" x2="300" y2="74" stroke="#e2e8f0" stroke-width="1.5"/>' +
+      '<text x="176" y="92" font-size="11" font-weight="bold" fill="#1e293b">溶液（全体）：' + totalText + '</text>' +
+      '<text x="176" y="106" font-size="11" font-weight="bold" fill="#16a34a">濃度：' + pctText + '</text>' +
+      '</svg>';
+  }
+
+  function makeMixSvg() {
+    return '<svg width="380" height="118" viewBox="0 0 380 118" style="max-width:100%; height:auto;">' +
+      // 左ビーカー
+      '<rect x="15" y="34" width="76" height="58" rx="4" fill="#38bdf8" fill-opacity="0.4"/>' +
+      '<path d="M12 18 L12 90 Q12 95 17 95 L89 95 Q94 95 94 90 L94 18" fill="none" stroke="#334155" stroke-width="3"/>' +
+      '<text x="53" y="55" text-anchor="middle" font-size="10" font-weight="bold" fill="#0f172a">10% 食塩水</text>' +
+      '<text x="53" y="70" text-anchor="middle" font-size="10" fill="#1e293b">全体 100g</text>' +
+      '<text x="53" y="84" text-anchor="middle" font-size="10" font-weight="bold" fill="#b45309">(食塩 10g)</text>' +
+      // ＋
+      '<text x="112" y="65" text-anchor="middle" font-size="22" font-weight="bold" fill="#2563eb">＋</text>' +
+      // 中ビーカー
+      '<rect x="130" y="34" width="76" height="58" rx="4" fill="#38bdf8" fill-opacity="0.65"/>' +
+      '<path d="M127 18 L127 90 Q127 95 132 95 L204 95 Q209 95 209 90 L209 18" fill="none" stroke="#334155" stroke-width="3"/>' +
+      '<text x="168" y="55" text-anchor="middle" font-size="10" font-weight="bold" fill="#0f172a">20% 食塩水</text>' +
+      '<text x="168" y="70" text-anchor="middle" font-size="10" fill="#1e293b">全体 100g</text>' +
+      '<text x="168" y="84" text-anchor="middle" font-size="10" font-weight="bold" fill="#b45309">(食塩 20g)</text>' +
+      // ＝
+      '<text x="230" y="65" text-anchor="middle" font-size="22" font-weight="bold" fill="#2563eb">＝</text>' +
+      // 右ビーカー
+      '<rect x="252" y="22" width="110" height="70" rx="5" fill="#38bdf8" fill-opacity="0.52"/>' +
+      '<path d="M249 14 L249 90 Q249 95 254 95 L360 95 Q365 95 365 90 L365 14" fill="none" stroke="#334155" stroke-width="3"/>' +
+      '<text x="307" y="48" text-anchor="middle" font-size="11" font-weight="bold" fill="#16a34a">？ ％</text>' +
+      '<text x="307" y="65" text-anchor="middle" font-size="10" font-weight="bold" fill="#1e293b">全体 200g</text>' +
+      '<text x="307" y="81" text-anchor="middle" font-size="10" font-weight="bold" fill="#b45309">(食塩 30g)</text>' +
+      '<text x="190" y="112" text-anchor="middle" font-size="10" fill="#64748b">※溶質（食塩）も溶液（全体）もそれぞれ足し算する！</text>' +
+      '</svg>';
+  }
+
+  function makeDiluteSvg() {
+    return '<svg width="380" height="118" viewBox="0 0 380 118" style="max-width:100%; height:auto;">' +
+      // 左ビーカー
+      '<rect x="18" y="38" width="84" height="54" rx="4" fill="#38bdf8" fill-opacity="0.6"/>' +
+      '<path d="M15 18 L15 90 Q15 95 20 95 L100 95 Q105 95 105 90 L105 18" fill="none" stroke="#334155" stroke-width="3"/>' +
+      '<text x="60" y="57" text-anchor="middle" font-size="10" font-weight="bold" fill="#0f172a">10% 食塩水</text>' +
+      '<text x="60" y="71" text-anchor="middle" font-size="10" fill="#1e293b">全体 200g</text>' +
+      '<text x="60" y="85" text-anchor="middle" font-size="10" font-weight="bold" fill="#b45309">(食塩 20g)</text>' +
+      // ＋ 水
+      '<text x="128" y="65" text-anchor="middle" font-size="22" font-weight="bold" fill="#0284c7">＋</text>' +
+      '<rect x="148" y="42" width="60" height="46" rx="6" fill="#e0f2fe" stroke="#0284c7" stroke-width="2" stroke-dasharray="4 2"/>' +
+      '<text x="178" y="62" text-anchor="middle" font-size="11" font-weight="bold" fill="#0284c7">水（溶媒）</text>' +
+      '<text x="178" y="78" text-anchor="middle" font-size="11" font-weight="bold" fill="#0f172a">？ g</text>' +
+      // ＝
+      '<text x="230" y="65" text-anchor="middle" font-size="22" font-weight="bold" fill="#2563eb">＝</text>' +
+      // 右ビーカー
+      '<rect x="252" y="20" width="110" height="72" rx="5" fill="#38bdf8" fill-opacity="0.32"/>' +
+      '<path d="M249 14 L249 90 Q249 95 254 95 L360 95 Q365 95 365 90 L365 14" fill="none" stroke="#334155" stroke-width="3"/>' +
+      '<text x="307" y="47" text-anchor="middle" font-size="11" font-weight="bold" fill="#16a34a">5% 食塩水</text>' +
+      '<text x="307" y="63" text-anchor="middle" font-size="10" font-weight="bold" fill="#1e293b">全体 ？g</text>' +
+      '<text x="307" y="80" text-anchor="middle" font-size="10" font-weight="bold" fill="#b45309">(食塩 20gのまま!)</text>' +
+      '<text x="190" y="112" text-anchor="middle" font-size="10" fill="#64748b">※水を加えても食塩（溶質）の量20gは変わらない！</text>' +
+      '</svg>';
+  }
+
+  function switchTab(id) {
+    var btns = document.querySelectorAll('.tab-btn');
+    for (var i = 0; i < btns.length; i++) btns[i].classList.remove('active');
+    document.getElementById('tab-' + id).classList.add('active');
+
+    var secs = document.querySelectorAll('.section');
+    for (var j = 0; j < secs.length; j++) secs[j].classList.remove('active');
+    document.getElementById(id).classList.add('active');
+    window.scrollTo(0, 0);
+  }
+
+  var diagSelections = {};
+  function selectDiag(group, val, btnEl) {
+    var btns = document.getElementById('group-' + group).querySelectorAll('.choice-btn');
+    for (var i = 0; i < btns.length; i++) btns[i].classList.remove('selected');
+    btnEl.classList.add('selected');
+    diagSelections[group] = val;
+  }
+
+  function checkDiagnostic() {
+    var fb = document.getElementById('diagFeedback');
+    if (!diagSelections.d1f || !diagSelections.d1a || !diagSelections.d2f || !diagSelections.d2a) {
+      fb.className = 'feedback show warn';
+      fb.innerHTML = '第1問・第2問の「式」と「答え」をすべて選んでから判定してね！';
+      return;
+    }
+    var q1ok = (diagSelections.d1f === 'b' && diagSelections.d1a === 'a');
+    var q2ok = (diagSelections.d2f === 'c' && diagSelections.d2a === 'a');
+
+    document.getElementById('recStep1').classList.remove('recommend');
+    document.getElementById('recStep2').classList.remove('recommend');
+
+    if (q1ok && q2ok) {
+      document.getElementById('recStep2').classList.add('recommend');
+      fb.className = 'feedback show ok';
+      fb.innerHTML = '<strong>バッチリ！2問とも式・答えともに大正解！🎉</strong><br>「ステップ2：濃度チャレンジ」から始めてみよう！';
+    } else {
+      document.getElementById('recStep1').classList.add('recommend');
+      fb.className = 'feedback show warn';
+      fb.innerHTML = '<strong>診断結果：「ステップ1：割合マスター」からスタートするのがおすすめ！</strong><br>' +
+        '・第1問：正しい式は <strong>50 ÷ 200 × 100</strong>、答えは <strong>25％</strong><br>' +
+        '・第2問：正しい式は <strong>200 × 0.3</strong>、答えは <strong>60</strong>';
+    }
+  }
+
+  function buildGuide() {
+    var el = document.getElementById('decimalGuide');
+    var html = '';
+    for (var p = 100; p >= 0; p -= 10) {
+      html += '<div class="guide-cell" id="guide-' + p + '"><strong>' + (p / 100) + '</strong>' + p + '%</div>';
+    }
+    el.innerHTML = html;
+  }
+
+  function updateSim() {
+    var base = Number(document.getElementById('simBase').value);
+    var pct = Number(document.getElementById('simPct').value);
+    var dec = pct / 100;
+    var part = Math.round(base * dec);
+
+    document.getElementById('simBaseVal').textContent = base;
+    document.getElementById('simPctVal').textContent = pct + '％（' + dec + '）';
+    document.getElementById('tapeBaseLabel').textContent = base + '（100％）';
+    document.getElementById('tapePartLabel').textContent = part + '（' + pct + '％）';
+    var pf = document.getElementById('tapePartFill');
+    pf.style.width = pct + '%';
+    pf.textContent = pct >= 10 ? part : '';
+    document.getElementById('simFormula').textContent = base + ' × ' + dec + ' ＝ ' + part + ' （または ' + part + ' ÷ ' + base + ' × 100 ＝ ' + pct + '％）';
+    document.getElementById('simSvgLabel').textContent = pct + '%';
+    document.getElementById('simSideBase').textContent = base;
+    document.getElementById('simSidePct').textContent = pct + '％';
+    document.getElementById('simSidePart').textContent = part;
+
+    for (var p = 100; p >= 0; p -= 10) {
+      var c = document.getElementById('guide-' + p);
+      if (c) c.className = (p === pct) ? 'guide-cell active' : 'guide-cell';
+    }
+  }
+
+  var quizData = {
+    s1: {
+      idx: 0, selF: null, selA: null,
+      results: [false, false, false, false, false],
+      done: [false, false, false, false, false],
+      questions: [
+        {
+          title: '第1問：100のうち20は何％ですか？',
+          tag: '割合を求める',
+          svg: makeTapeSvg('100', '20', 20, '？％'),
+          f: ['20 ÷ 100 × 100', '100 ÷ 20 × 100', '100 × 20'], cf: 0,
+          a: ['20％', '2％', '5％'], ca: 0,
+          ex: '<strong>20 ÷ 100 × 100 ＝ 20％</strong> です。'
+        },
+        {
+          title: '第2問：100の30％はいくつですか？',
+          tag: 'くらべる量',
+          svg: makeTapeSvg('100', '？', 30, '30％'),
+          f: ['100 ÷ 0.3', '100 × 0.3', '100 × 30'], cf: 1,
+          a: ['3', '30', '300'], ca: 1,
+          ex: '30％＝0.3なので、<strong>100 × 0.3 ＝ 30</strong> です。'
+        },
+        {
+          title: '第3問：50のうち25は何％ですか？',
+          tag: '割合を求める',
+          svg: makeTapeSvg('50', '25', 50, '？％'),
+          f: ['50 ÷ 25 × 100', '50 × 0.25', '25 ÷ 50 × 100'], cf: 2,
+          a: ['25％', '50％', '200％'], ca: 1,
+          ex: '25は50の半分なので <strong>50％</strong> です。'
+        },
+        {
+          title: '第4問：200のうち50は何％ですか？',
+          tag: '割合を求める',
+          svg: makeTapeSvg('200', '50', 25, '？％'),
+          f: ['50 ÷ 200 × 100', '200 ÷ 50 × 100', '200 × 0.5'], cf: 0,
+          a: ['50％', '25％', '4％'], ca: 1,
+          ex: '<strong>50 ÷ 200 × 100 ＝ 25％</strong> です。'
+        },
+        {
+          title: '第5問：200の10％はいくつですか？',
+          tag: 'くらべる量',
+          svg: makeTapeSvg('200', '？', 10, '10％'),
+          f: ['200 ÷ 0.1', '200 × 10', '200 × 0.1'], cf: 2,
+          a: ['2', '20', '200'], ca: 1,
+          ex: '<strong>200 × 0.1 ＝ 20</strong> です。'
+        }
+      ]
+    },
+    s2: {
+      idx: 0, selF: null, selA: null,
+      results: [false, false, false, false, false, false],
+      done: [false, false, false, false, false, false],
+      questions: [
+        {
+          title: '第1問：水（溶媒）80gに食塩（溶質）20gをとかした食塩水（溶液）の濃度は何％？',
+          tag: '濃度①',
+          svg: makeBeakerSvg('食塩 20g', '水 80g', '100g', '？％'),
+          f: ['20 ÷ 80 × 100', '20 ÷ (80 ＋ 20) × 100', '80 ÷ (80 ＋ 20) × 100'], cf: 1,
+          a: ['20％', '25％', '80％'], ca: 0,
+          ex: '溶液（全体）は80＋20＝100g。<strong>20 ÷ 100 × 100 ＝ 20％</strong>。'
+        },
+        {
+          title: '第2問：水（溶媒）150gに砂糖（溶質）50gをとかした砂糖水（溶液）の濃度は何％？',
+          tag: '濃度②',
+          svg: makeBeakerSvg('砂糖 50g', '水 150g', '200g', '？％'),
+          f: ['50 ÷ 150 × 100', '150 ÷ 200 × 100', '50 ÷ (150 ＋ 50) × 100'], cf: 2,
+          a: ['33％', '25％', '50％'], ca: 1,
+          ex: '溶液（全体）は150＋50＝200g。<strong>50 ÷ 200 × 100 ＝ 25％</strong>。'
+        },
+        {
+          title: '第3問：10％の食塩水（溶液）200gにとけている食塩（溶質）は何g？',
+          tag: '溶質①',
+          svg: makeBeakerSvg('食塩 ？g', '水', '200g', '10％'),
+          f: ['200 × 0.1', '200 ÷ 0.1', '200 × 10'], cf: 0,
+          a: ['2g', '20g', '200g'], ca: 1,
+          ex: '<strong>200 × 0.1 ＝ 20g</strong>。'
+        },
+        {
+          title: '第4問：15％の砂糖水（溶液）200gにとけている砂糖（溶質）は何g？',
+          tag: '溶質②',
+          svg: makeBeakerSvg('砂糖 ？g', '水', '200g', '15％'),
+          f: ['200 ÷ 0.15', '200 × 1.5', '200 × 0.15'], cf: 2,
+          a: ['15g', '30g', '3g'], ca: 1,
+          ex: '<strong>200 × 0.15 ＝ 30g</strong>。'
+        },
+        {
+          title: '第5問：10％の食塩水（溶液）100gと20％の食塩水（溶液）100gを混ぜたときの濃度は何％？',
+          tag: '混合',
+          svg: makeMixSvg(),
+          f: ['(10 ＋ 20) ÷ (100 ＋ 100) × 100', '10 ＋ 20', '(10 ＋ 20) ÷ 100 × 100'], cf: 0,
+          a: ['30％', '15％', '20％'], ca: 1,
+          ex: '溶質合計30g ÷ 溶液合計200g × 100 ＝ <strong>15％</strong>。'
+        },
+        {
+          title: '第6問（★難問）：10％の食塩水（溶液）200gに水（溶媒）を加えて5％にするには、水を何g加える？',
+          tag: '★難問',
+          svg: makeDiluteSvg(),
+          f: ['20 ÷ 0.05 － 200', '200 × 0.05', '200 ÷ 2'], cf: 0,
+          a: ['100g', '200g', '400g'], ca: 1,
+          ex: '食塩は20gのまま。5％にするには全体400g必要なので、水は<strong>400－200＝200g</strong>。'
+        }
+      ]
+    }
+  };
+
+  function getScore(key) {
+    var s = 0, r = quizData[key].results;
+    for (var i = 0; i < r.length; i++) if (r[i]) s++;
+    return s;
+  }
+
+  function renderQuiz(key) {
+    var d = quizData[key];
+    d.selF = null; d.selA = null;
+    document.getElementById(key + 'ScoreBadge').textContent = '正解：' + getScore(key) + ' / ' + d.questions.length;
+
+    var navHtml = '';
+    for (var i = 0; i < d.questions.length; i++) {
+      var cls = 'q-nav-btn' + (i === d.idx ? ' current' : (d.done[i] ? ' done' : ''));
+      navHtml += '<button type="button" class="' + cls + '" onclick="goToQuiz(\'' + key + '\',' + i + ')">第' + (i + 1) + '問</button>';
+    }
+    document.getElementById(key + 'Nav').innerHTML = navHtml;
+
+    var area = document.getElementById(key + 'QuestionArea');
+    if (d.idx >= d.questions.length) {
+      area.innerHTML = '<div style="text-align:center; padding:16px;"><h3>🎉 全' + d.questions.length + '問おつかれさまでした！</h3>' +
+        '<p style="font-size:1.15rem; font-weight:700; color:#2563eb;">スコア：' + getScore(key) + ' / ' + d.questions.length + ' 問正解</p>' +
+        '<button type="button" class="btn btn-primary" onclick="goToQuiz(\'' + key + '\',0)">最初からもう一度</button></div>';
+      return;
+    }
+
+    var q = d.questions[d.idx];
+    var fHtml = '', aHtml = '';
+    for (var fi = 0; fi < q.f.length; fi++) fHtml += '<button type="button" class="choice-btn" onclick="selQ(\'' + key + '\',\'F\',' + fi + ',this)">' + q.f[fi] + '</button>';
+    for (var ai = 0; ai < q.a.length; ai++) aHtml += '<button type="button" class="choice-btn" onclick="selQ(\'' + key + '\',\'A\',' + ai + ',this)">' + q.a[ai] + '</button>';
+
+    area.innerHTML =
+      '<div class="q-header"><h3 style="margin:0;">' + q.title + '</h3><span class="badge orange">' + q.tag + '</span></div>' +
+      '<div class="diagram-box">' + q.svg + '</div>' +
+      '<div class="choice-group"><div class="choice-label">① 正しい計算式を選ぼう</div><div class="choices" id="' + key + '_f">' + fHtml + '</div></div>' +
+      '<div class="choice-group"><div class="choice-label">② 答えを選ぼう</div><div class="choices" id="' + key + '_a">' + aHtml + '</div></div>' +
+      '<div style="display:flex; gap:8px; margin-top:12px; flex-wrap:wrap;">' +
+      '<button type="button" class="btn btn-primary" onclick="checkQ(\'' + key + '\')">判定する</button>' +
+      (d.idx > 0 ? '<button type="button" class="btn btn-secondary" onclick="goToQuiz(\'' + key + '\',' + (d.idx - 1) + ')">← 前の問題</button>' : '') +
+      '<button type="button" class="btn btn-success" onclick="goToQuiz(\'' + key + '\',' + (d.idx + 1) + ')">' + (d.idx === d.questions.length - 1 ? '結果を見る →' : '次の問題へ →') + '</button>' +
+      '</div><div id="' + key + '_fb" class="feedback"></div>';
+  }
+
+  function goToQuiz(key, idx) { quizData[key].idx = idx; renderQuiz(key); }
+  function selQ(key, type, val, el) {
+    var btns = document.getElementById(key + (type === 'F' ? '_f' : '_a')).querySelectorAll('.choice-btn');
+    for (var i = 0; i < btns.length; i++) btns[i].classList.remove('selected');
+    el.classList.add('selected');
+    if (type === 'F') quizData[key].selF = val; else quizData[key].selA = val;
+  }
+  function checkQ(key) {
+    var d = quizData[key];
+    var fb = document.getElementById(key + '_fb');
+    if (d.selF === null || d.selA === null) {
+      fb.className = 'feedback show warn';
+      fb.innerHTML = '「式」と「答え」の両方を選んでから判定してね！';
+      return;
+    }
+    var q = d.questions[d.idx];
+    var ok = (d.selF === q.cf && d.selA === q.ca);
+    d.done[d.idx] = true;
+    if (ok) {
+      d.results[d.idx] = true;
+      fb.className = 'feedback show ok';
+      fb.innerHTML = '<strong>⭕ 大正解！</strong> ' + q.ex;
+    } else {
+      fb.className = 'feedback show ng';
+      fb.innerHTML = '<strong>惜しい！</strong>（式：' + (d.selF === q.cf ? '⭕' : '❌') + ' ／ 答え：' + (d.selA === q.ca ? '⭕' : '❌') + '）<br>' + q.ex;
+    }
+    document.getElementById(key + 'ScoreBadge').textContent = '正解：' + getScore(key) + ' / ' + d.questions.length;
+  }
+
+  // 診断クイズの図を描画
+  document.getElementById('diag1-svg').innerHTML = makeTapeSvg('200', '50', 25, '？％');
+  document.getElementById('diag2-svg').innerHTML = makeTapeSvg('200', '？', 30, '30％');
+
+  buildGuide();
+  updateSim();
+  renderQuiz('s1');
+  renderQuiz('s2');
+</script>
+</body>
+</html>
